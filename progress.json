@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-07T16:47:30.276Z",
+  "exportedAt": "2026-12-07T16:47:39.642Z",
   "mastered": [
     "the"
   ],
@@ -11,7 +11,8 @@
     "state",
     "of",
     "search",
-    "public"
+    "public",
+    "review"
   ],
   "wrong": [
     "of",
@@ -24,5 +25,5 @@
     "2026-12-08"
   ],
   "currentArticleId": 1,
-  "currentWord": "public"
+  "currentWord": "review"
 }

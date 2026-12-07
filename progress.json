@@ -1,14 +1,18 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "updatedAt": 0,
+  "exportedAt": "2026-12-07T16:30:50.956Z",
   "mastered": [],
-  "seen": [],
+  "seen": [
+    "the"
+  ],
   "wrong": [],
   "grammarDone": [],
   "articlesRead": [],
   "notebook": {},
-  "studyDays": [],
+  "studyDays": [
+    "2026-12-08"
+  ],
   "currentArticleId": 1,
-  "currentWord": null
+  "currentWord": "the"
 }

@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-07T16:47:39.642Z",
+  "exportedAt": "2026-12-07T16:48:40.224Z",
   "mastered": [
     "the"
   ],
@@ -12,11 +12,18 @@
     "of",
     "search",
     "public",
-    "review"
+    "review",
+    "and",
+    "to",
+    "in",
+    "for",
+    "on",
+    "that"
   ],
   "wrong": [
     "of",
-    "public"
+    "public",
+    "for"
   ],
   "grammarDone": [],
   "articlesRead": [],
@@ -25,5 +32,5 @@
     "2026-12-08"
   ],
   "currentArticleId": 1,
-  "currentWord": "review"
+  "currentWord": "that"
 }

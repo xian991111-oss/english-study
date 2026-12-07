@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-07T16:48:56.700Z",
+  "exportedAt": "2026-12-07T16:49:01.506Z",
   "mastered": [
     "the"
   ],
@@ -26,7 +26,9 @@
     "it",
     "not",
     "or",
-    "be"
+    "be",
+    "from",
+    "at"
   ],
   "wrong": [
     "of",
@@ -40,5 +42,5 @@
     "2026-12-08"
   ],
   "currentArticleId": 1,
-  "currentWord": "be"
+  "currentWord": "at"
 }

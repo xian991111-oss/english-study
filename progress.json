@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-07T16:47:20.765Z",
+  "exportedAt": "2026-12-07T16:47:30.276Z",
   "mastered": [
     "the"
   ],
@@ -14,7 +14,8 @@
     "public"
   ],
   "wrong": [
-    "of"
+    "of",
+    "public"
   ],
   "grammarDone": [],
   "articlesRead": [],

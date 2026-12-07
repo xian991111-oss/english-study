@@ -1,0 +1,14 @@
+{
+  "app": "english-study",
+  "schemaVersion": 2,
+  "updatedAt": 0,
+  "mastered": [],
+  "seen": [],
+  "wrong": [],
+  "grammarDone": [],
+  "articlesRead": [],
+  "notebook": {},
+  "studyDays": [],
+  "currentArticleId": 1,
+  "currentWord": null
+}

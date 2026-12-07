@@ -1,12 +1,20 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-07T16:30:50.956Z",
-  "mastered": [],
-  "seen": [
+  "exportedAt": "2026-12-07T16:32:06.529Z",
+  "mastered": [
     "the"
   ],
-  "wrong": [],
+  "seen": [
+    "data",
+    "state",
+    "the",
+    "of"
+  ],
+  "wrong": [
+    "of",
+    "the"
+  ],
   "grammarDone": [],
   "articlesRead": [],
   "notebook": {},
@@ -14,5 +22,5 @@
     "2026-12-08"
   ],
   "currentArticleId": 1,
-  "currentWord": "the"
+  "currentWord": "of"
 }

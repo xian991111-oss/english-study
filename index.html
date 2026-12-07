@@ -2398,14 +2398,18 @@
       loadGroup(false);
     }
 
-    function loadGroup(resetIndex = true) {
+    function loadGroup(resetIndex = true, targetIndex = null) {
       const groupSize = 20;
       const start = state.groupIndex * groupSize;
       state.groupWords = state.filtered.slice(start, start + groupSize);
-      if (resetIndex) state.currentIndex = 0;
+      if (targetIndex !== null) {
+        state.currentIndex = Math.max(0, Math.min(targetIndex, Math.max(0, state.groupWords.length - 1)));
+      } else if (resetIndex) {
+        state.currentIndex = 0;
+      }
       if (state.currentIndex >= state.groupWords.length) state.currentIndex = 0;
+      loadCurrentWord(!isInitializing);
       renderSidebar();
-      loadCurrentWord(true);
     }
 
     function renderSidebar() {
@@ -2502,6 +2506,16 @@
       }
     }
 
+    function syncNotebookHighlightsInDom() {
+      document.querySelectorAll('.sent-word[data-word]').forEach(el => {
+        const lowerTok = (el.dataset.word || '').toLowerCase().replace(/’/g, "'");
+        const nbHit = !!(state.notebook[lowerTok] || (IRREGULAR_MAP[lowerTok] && state.notebook[IRREGULAR_MAP[lowerTok][0]]));
+        el.classList.toggle('in-notebook', nbHit);
+      });
+      const nbStat = document.getElementById('articleNotebookStats');
+      if (nbStat) nbStat.textContent = `生词本 ${Object.keys(state.notebook).length}`;
+    }
+
     function openLookupPopover(spanEl, rawWord) {
       const info = lookupWordInfo(rawWord);
       if (!info) return;
@@ -2565,7 +2579,7 @@
         persist();
         syncSaveBtn();
         renderSidebar();
-        if (state.activeTab === 'article') renderArticleView();
+        syncNotebookHighlightsInDom();
       };
 
       pop.classList.add('open');
@@ -2600,6 +2614,7 @@
 
     document.addEventListener('scroll', closeLookupPopover, true);
 
+    let isInitializing = true;
     let autoNextTimer = null;
     function clearAutoNextTimer() {
       if (autoNextTimer) {
@@ -2610,6 +2625,7 @@
 
     function loadCurrentWord(autoSpeak = true) {
       clearAutoNextTimer();
+      stopAllSpeech();
       state.typedIndex = 0;
       state.errorIndex = -1;
       state.completed = false;
@@ -2617,14 +2633,16 @@
 
       const w = state.groupWords[state.currentIndex];
       if (!w) {
-        document.getElementById('lettersRow').innerHTML = '<span style="font-size:20px;color:#94a3b8;">没有可练习的单词</span>';
+        document.getElementById('lettersRow').innerHTML = '<span style="font-size:18px;color:var(--text-muted);">当前筛选下没有单词</span>';
         document.getElementById('phoneticRow').innerHTML = '';
         document.getElementById('transBox').innerHTML = '';
         document.getElementById('sentencesList').innerHTML = '';
+        document.getElementById('phrasesSection').style.display = 'none';
         return;
       }
 
       // Automatically record this word as seen so user never loses place
+      const wasSeen = state.seen.has(w.word);
       state.seen.add(w.word);
       recordTodayActivity();
 
@@ -2725,7 +2743,7 @@
         ? '听发音并直接敲出拼写（按 Tab 重听发音）'
         : '直接用键盘敲出这个单词即可（无需点击输入框）';
 
-      persist();
+      persist(isInitializing && wasSeen);
       if (autoSpeak) speakText(w.word);
     }
 
@@ -2767,8 +2785,8 @@
       if (!state.groupWords.length) return;
       if (state.currentIndex < state.groupWords.length - 1) {
         state.currentIndex++;
-        renderSidebar();
         loadCurrentWord(true);
+        renderSidebar();
       } else {
         const groupSel = document.getElementById('groupFilter');
         if (state.groupIndex < groupSel.options.length - 1) {
@@ -2783,15 +2801,14 @@
       if (!state.groupWords.length) return;
       if (state.currentIndex > 0) {
         state.currentIndex--;
-        renderSidebar();
         loadCurrentWord(true);
+        renderSidebar();
       } else if (state.groupIndex > 0) {
         state.groupIndex--;
         document.getElementById('groupFilter').value = state.groupIndex;
-        loadGroup(false);
-        state.currentIndex = Math.max(0, state.groupWords.length - 1);
-        renderSidebar();
-        loadCurrentWord(true);
+        const groupSize = 20;
+        const prevLen = Math.min(groupSize, state.filtered.length - state.groupIndex * groupSize);
+        loadGroup(false, Math.max(0, prevLen - 1));
       }
     }
 
@@ -2799,12 +2816,15 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeLookupPopover();
+        document.getElementById('progressModal').classList.remove('open');
+        closeMobileDrawer();
         return;
       }
 
+      if (document.getElementById('progressModal').classList.contains('open')) return;
       if (state.activeTab !== 'vocab') return;
 
-      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) {
+      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
         return;
       }
 
@@ -3362,6 +3382,7 @@
           state.grammarDone.delete(lesson.id);
         } else {
           state.grammarDone.add(lesson.id);
+          recordTodayActivity();
         }
         persist();
         renderGrammarNav();
@@ -3581,6 +3602,7 @@
           state.articlesRead.delete(art.id);
         } else {
           state.articlesRead.add(art.id);
+          recordTodayActivity();
         }
         persist();
         renderArticleView();
@@ -3780,25 +3802,28 @@
     document.getElementById('copyBackupBtn').onclick = async () => {
       const code = JSON.stringify(exportProgressPayload());
       const statusEl = document.getElementById('backupStatusText');
+      statusEl.style.color = 'var(--green)';
       try {
         await navigator.clipboard.writeText(code);
-        statusEl.textContent = '✓ 已复制进度备份码！可以发到微信“文件传输助手”保存或同步到另一台设备。';
+        statusEl.textContent = '✓ 已复制进度备份码，可发到微信“文件传输助手”保存或同步。';
       } catch (e) {
         const ta = document.getElementById('importTextarea');
         ta.style.display = 'block';
         ta.value = code;
         ta.select();
-        statusEl.textContent = '请长按/全选上方文本框手动复制备份码。';
+        statusEl.textContent = '请全选上方文本框手动复制备份码。';
       }
     };
 
     document.getElementById('downloadBackupBtn').onclick = () => {
+      const statusEl = document.getElementById('backupStatusText');
+      statusEl.style.color = 'var(--green)';
       const blob = new Blob([JSON.stringify(exportProgressPayload(), null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `english-study-backup-${getTodayStr()}.json`;
       a.click();
-      document.getElementById('backupStatusText').textContent = '✓ 备份文件已开始下载。';
+      statusEl.textContent = '✓ 备份文件已开始下载。';
     };
 
     document.getElementById('toggleImportBtn').onclick = () => {
@@ -3817,6 +3842,7 @@
         mergeImportedProgress(parsed);
         renderProgressModal();
         renderSidebar();
+        statusEl.style.color = 'var(--green)';
         statusEl.textContent = '✓ 进度已成功合并恢复！';
       } catch (e) {
         statusEl.style.color = 'var(--red)';
@@ -3827,6 +3853,7 @@
     document.getElementById('importFileInput').onchange = (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      const statusEl = document.getElementById('backupStatusText');
       const reader = new FileReader();
       reader.onload = () => {
         try {
@@ -3834,9 +3861,11 @@
           mergeImportedProgress(parsed);
           renderProgressModal();
           renderSidebar();
-          document.getElementById('backupStatusText').textContent = '✓ 已从备份文件成功合并恢复进度！';
+          statusEl.style.color = 'var(--green)';
+          statusEl.textContent = '✓ 已从备份文件成功合并恢复进度！';
         } catch (err) {
-          document.getElementById('backupStatusText').textContent = '✗ 文件解析失败，请确认是正确的备份文件。';
+          statusEl.style.color = 'var(--red)';
+          statusEl.textContent = '✗ 文件解析失败，请确认是正确的备份文件。';
         }
       };
       reader.readAsText(file);
@@ -3850,7 +3879,7 @@
     const DEFAULT_CLOUD_BRANCH = 'sync-data';
     const DEFAULT_CLOUD_PATH = 'progress.json';
 
-    let cloudCfg = { repo: DEFAULT_CLOUD_REPO, branch: DEFAULT_CLOUD_BRANCH, path: DEFAULT_CLOUD_PATH, token: '' };
+    let cloudCfg = { repo: DEFAULT_CLOUD_REPO, branch: DEFAULT_CLOUD_BRANCH, path: DEFAULT_CLOUD_PATH, token: '', lastSyncedSha: '' };
     try {
       const rawCfg = localStorage.getItem(CLOUD_CONFIG_KEY);
       if (rawCfg) cloudCfg = { ...cloudCfg, ...JSON.parse(rawCfg) };
@@ -3890,9 +3919,9 @@
       } else if (cloudSyncInFlight) {
         btn.innerHTML = `${ico('refresh', 'ico-sm')}<span>同步中</span>`;
       } else if (lastCloudSyncError) {
-        btn.innerHTML = `${ico('cloud', 'ico-sm')}<span>进度</span>`;
+        btn.innerHTML = `${ico('cloud', 'ico-sm')}<span>进度</span><span class="status-dot wrong" style="width:6px;height:6px;"></span>`;
       } else {
-        btn.innerHTML = `${ico('cloud', 'ico-sm')}<span>进度</span>`;
+        btn.innerHTML = `${ico('cloud', 'ico-sm')}<span>进度</span><span class="status-dot mastered" style="width:6px;height:6px;"></span>`;
       }
     }
 
@@ -3985,19 +4014,29 @@
           throw new Error(`拉取云端进度失败 (HTTP ${getRes.status})`);
         }
 
-        // 2. Bidirectional merge (union of both devices so nothing is ever lost)
-        if (remoteData) {
+        // 2. Smart merge: only merge remote into local when another device changed remote (remoteSha !== lastSyncedSha) or on explicit pull
+        const remoteChangedByOther = !!(remoteData && (!cloudCfg.lastSyncedSha || remoteSha !== cloudCfg.lastSyncedSha));
+        if (remoteData && (options.forcePull || remoteChangedByOther)) {
+          const hadNoLocalWord = !saved.currentWord && state.seen.size <= 1;
           mergeImportedProgress(remoteData, true);
           if (remoteData.currentArticleId && state.currentArticleId === 1) {
             state.currentArticleId = remoteData.currentArticleId;
           }
           persist(true);
-          renderSidebar();
-          if (state.activeTab === 'article') renderArticleView();
+          if (hadNoLocalWord && remoteData.currentWord && state.activeTab === 'vocab') {
+            applyFilters(remoteData.currentWord);
+          } else {
+            renderSidebar();
+          }
+          syncNotebookHighlightsInDom();
+          // Only re-render article view if not actively playing audio (never cut off playback!)
+          if (state.activeTab === 'article' && !state.playingFullArticle && !activeSpeakBtn) {
+            renderArticleView();
+          }
           if (state.activeTab === 'grammar') renderGrammarNav();
         }
 
-        // 3. Push merged state back if local differs or remote doesn't exist yet
+        // 3. Push state back if local differs or remote doesn't exist yet
         const mergedLocal = exportProgressPayload();
         const shouldPush = options.pushIfChanged && (!remoteData || hasProgressDifference(remoteData, mergedLocal));
         if (shouldPush) {
@@ -4017,12 +4056,22 @@
           if (putRes.status === 409 && options.retryOnConflict) {
             // Another device updated simultaneously -> re-pull, re-merge, retry once
             cloudSyncInFlight = false;
-            return await syncWithGitHub({ pushIfChanged: true, retryOnConflict: false });
+            return await syncWithGitHub({ pushIfChanged: true, forcePull: true, retryOnConflict: false });
           }
           if (!putRes.ok) {
             const errTxt = await putRes.text();
             throw new Error(`写入云端失败 (HTTP ${putRes.status}): ${errTxt.slice(0, 80)}`);
           }
+          try {
+            const putJson = await putRes.json();
+            if (putJson && putJson.content && putJson.content.sha) {
+              cloudCfg.lastSyncedSha = putJson.content.sha;
+              saveCloudConfig();
+            }
+          } catch (e) {}
+        } else if (remoteSha && remoteSha !== cloudCfg.lastSyncedSha) {
+          cloudCfg.lastSyncedSha = remoteSha;
+          saveCloudConfig();
         }
 
         const now = new Date();
@@ -4065,9 +4114,10 @@
         return;
       }
       cloudCfg.token = tokenVal;
+      cloudCfg.lastSyncedSha = '';
       statusEl.style.color = 'var(--text-muted)';
       statusEl.textContent = '正在验证密钥并同步云端进度...';
-      const ok = await syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+      const ok = await syncWithGitHub({ pushIfChanged: true, forcePull: true, retryOnConflict: true });
       if (ok) {
         saveCloudConfig();
         document.getElementById('ghTokenInput').value = '';
@@ -4082,12 +4132,13 @@
       const statusEl = document.getElementById('cloudStatusText');
       statusEl.style.color = 'var(--text-muted)';
       statusEl.textContent = '正在双向同步...';
-      await syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+      await syncWithGitHub({ pushIfChanged: true, forcePull: true, retryOnConflict: true });
       renderProgressModal();
     };
 
     document.getElementById('unbindCloudBtn').onclick = () => {
       cloudCfg.token = '';
+      cloudCfg.lastSyncedSha = '';
       lastCloudSyncTime = '';
       lastCloudSyncError = '';
       saveCloudConfig();
@@ -4105,16 +4156,17 @@
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && cloudCfg.token) {
-        syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+        syncWithGitHub({ pushIfChanged: true, forcePull: !cloudSyncTimer, retryOnConflict: true });
       }
     });
 
     // Init
     applyFilters(saved.currentWord);
+    isInitializing = false;
     updateTopProgressBtn();
     if (cloudCfg.token) {
       // Pull & merge latest cloud progress right on startup
-      syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+      syncWithGitHub({ pushIfChanged: true, forcePull: true, retryOnConflict: true });
     }
   </script>
 </body>

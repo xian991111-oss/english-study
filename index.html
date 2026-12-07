@@ -959,6 +959,62 @@
       color: var(--green);
       min-height: 16px;
     }
+    .cloud-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cloud-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cloud-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .cloud-badge.connected {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: var(--green);
+    }
+    .cloud-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cloud-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .cloud-input:focus { border-color: var(--primary); }
+    .cloud-guide {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .cloud-guide a {
+      color: var(--primary);
+      font-weight: 600;
+    }
     @media (max-width: 560px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -1413,8 +1469,35 @@
         <div class="section-title" id="levelMapTitle">A1 闯关地图（每 20 词一关 · 点击任意关卡直接跳去学习）</div>
         <div class="level-map" id="levelMapGrid"></div>
       </div>
+      <div class="cloud-box">
+        <div class="cloud-head">
+          <div style="font-size:14px;font-weight:700;">☁️ GitHub 云端自动同步（手机 & 电脑实时互通）</div>
+          <span class="cloud-badge" id="cloudSyncBadge">未绑定</span>
+        </div>
+        <div id="cloudUnboundArea" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="cloud-guide">
+            只需在手机和电脑各绑定一次专属密钥（相当于登录你的个人账号），之后每次学词、读文章都会自动实时存到你的 GitHub 仓库 <code>sync-data</code> 分支，再也不用手动复制：<br/>
+            1. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">点这里打开 GitHub 密钥生成页 →</a><br/>
+            2. <strong>Repository access</strong> 选 <code>Only select repositories</code> → 勾选 <code>english-study</code>；<br/>
+            3. <strong>Repository permissions → Contents</strong> 选 <code>Read and write</code> → 点底部生成，把密钥粘到下面即可。
+          </div>
+          <div class="cloud-input-row">
+            <input type="password" class="cloud-input" id="ghTokenInput" placeholder="粘贴你的 GitHub Token (github_pat_... 或 ghp_...)" autocomplete="off" />
+            <button class="pill-btn active" id="bindCloudBtn">🔗 绑定并开启同步</button>
+          </div>
+        </div>
+        <div id="cloudBoundArea" style="display:none;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;color:var(--text-muted);" id="cloudRepoInfo"></div>
+          <div class="backup-actions">
+            <button class="pill-btn active" id="syncNowBtn">🔄 立即双向同步</button>
+            <button class="pill-btn" id="unbindCloudBtn">🔌 解除本机绑定</button>
+          </div>
+        </div>
+        <div class="backup-status" id="cloudStatusText"></div>
+      </div>
+
       <div class="backup-box">
-        <div style="font-size:13px;font-weight:700;">💾 进度备份与手机/电脑同步（更新网页不会丢失记录）</div>
+        <div style="font-size:13px;font-weight:700;">💾 手动本地备份（可选兜底）</div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">
           你的进度按<strong>单词本身和文章编号</strong>自动保存在当前设备浏览器里，我更新网页代码不会覆盖你的记录。如果换手机或在电脑/手机间同步，点下方一键复制或导入即可智能合并。
         </div>
@@ -1750,7 +1833,7 @@
       state.studyDays.add(getTodayStr());
     }
 
-    function persist() {
+    function persist(skipCloudTrigger = false) {
       const cur = state.groupWords[state.currentIndex];
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1774,6 +1857,9 @@
           autoNext: state.autoNext,
         }));
       } catch (e) {}
+      if (!skipCloudTrigger && typeof scheduleCloudSync === 'function') {
+        scheduleCloudSync();
+      }
     }
 
     // Web Audio API click & success sounds (zero external assets)
@@ -3425,7 +3511,7 @@
       };
     }
 
-    function mergeImportedProgress(payload) {
+    function mergeImportedProgress(payload, skipCloudTrigger = false) {
       if (!payload || typeof payload !== 'object') throw new Error('格式不正确');
       (payload.mastered || []).forEach(w => state.mastered.add(w));
       (payload.seen || []).forEach(w => state.seen.add(w));
@@ -3441,7 +3527,7 @@
           }
         }
       }
-      persist();
+      persist(skipCloudTrigger);
     }
 
     function renderProgressModal() {
@@ -3506,6 +3592,7 @@
         mapEl.appendChild(node);
       }
       document.getElementById('backupStatusText').textContent = '';
+      if (typeof renderCloudSyncUI === 'function') renderCloudSyncUI();
     }
 
     document.getElementById('progressModalBtn').onclick = () => {
@@ -3585,8 +3672,280 @@
       reader.readAsText(file);
     };
 
+    // ==========================================
+    // GitHub Cloud Auto-Sync Engine (sync-data branch)
+    // ==========================================
+    const CLOUD_CONFIG_KEY = 'english_study_gh_sync_v1';
+    const DEFAULT_CLOUD_REPO = 'xian991111-oss/english-study';
+    const DEFAULT_CLOUD_BRANCH = 'sync-data';
+    const DEFAULT_CLOUD_PATH = 'progress.json';
+
+    let cloudCfg = { repo: DEFAULT_CLOUD_REPO, branch: DEFAULT_CLOUD_BRANCH, path: DEFAULT_CLOUD_PATH, token: '' };
+    try {
+      const rawCfg = localStorage.getItem(CLOUD_CONFIG_KEY);
+      if (rawCfg) cloudCfg = { ...cloudCfg, ...JSON.parse(rawCfg) };
+    } catch (e) {}
+
+    let cloudSyncTimer = null;
+    let cloudSyncInFlight = false;
+    let pendingCloudSync = false;
+    let lastCloudSyncTime = '';
+    let lastCloudSyncError = '';
+
+    function saveCloudConfig() {
+      try {
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudCfg));
+      } catch (e) {}
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob((b64 || '').replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function updateTopProgressBtn() {
+      const btn = document.getElementById('progressModalBtn');
+      if (!btn) return;
+      if (!cloudCfg.token) {
+        btn.textContent = '📊 进度';
+      } else if (cloudSyncInFlight) {
+        btn.textContent = '📊 同步中…';
+      } else if (lastCloudSyncError) {
+        btn.textContent = '📊 进度 ⚠️';
+      } else {
+        btn.textContent = '📊 进度 ☁️';
+      }
+    }
+
+    function renderCloudSyncUI() {
+      const badge = document.getElementById('cloudSyncBadge');
+      const unbound = document.getElementById('cloudUnboundArea');
+      const bound = document.getElementById('cloudBoundArea');
+      const info = document.getElementById('cloudRepoInfo');
+      const status = document.getElementById('cloudStatusText');
+      if (!badge) return;
+
+      if (cloudCfg.token) {
+        unbound.style.display = 'none';
+        bound.style.display = 'flex';
+        badge.classList.add('connected');
+        badge.textContent = cloudSyncInFlight ? '🔄 同步中...' : (lastCloudSyncTime ? `🟢 已同步 ${lastCloudSyncTime}` : '🟢 已开启自动同步');
+        info.textContent = `云端位置：${cloudCfg.repo} (${cloudCfg.branch} 分支 / ${cloudCfg.path})`;
+        if (lastCloudSyncError) {
+          status.style.color = 'var(--red)';
+          status.textContent = lastCloudSyncError;
+        }
+      } else {
+        unbound.style.display = 'flex';
+        bound.style.display = 'none';
+        badge.classList.remove('connected');
+        badge.textContent = '未绑定';
+      }
+      updateTopProgressBtn();
+    }
+
+    function hasProgressDifference(remoteObj, localObj) {
+      const arrEq = (a = [], b = []) => a.length === b.length && a.every(x => b.includes(x));
+      if (!arrEq(remoteObj.mastered, localObj.mastered)) return true;
+      if (!arrEq(remoteObj.seen, localObj.seen)) return true;
+      if (!arrEq(remoteObj.wrong, localObj.wrong)) return true;
+      if (!arrEq(remoteObj.grammarDone, localObj.grammarDone)) return true;
+      if (!arrEq(remoteObj.articlesRead, localObj.articlesRead)) return true;
+      if (!arrEq(remoteObj.studyDays, localObj.studyDays)) return true;
+      if (JSON.stringify(remoteObj.notebook || {}) !== JSON.stringify(localObj.notebook || {})) return true;
+      if (remoteObj.currentWord !== localObj.currentWord || remoteObj.currentArticleId !== localObj.currentArticleId) return true;
+      return false;
+    }
+
+    async function syncWithGitHub(options = { pushIfChanged: true, retryOnConflict: true }) {
+      if (!cloudCfg.token) return false;
+      if (!navigator.onLine) {
+        pendingCloudSync = true;
+        lastCloudSyncError = '当前离线，恢复网络后将自动同步。';
+        renderCloudSyncUI();
+        return false;
+      }
+      if (cloudSyncInFlight) {
+        pendingCloudSync = true;
+        return false;
+      }
+
+      cloudSyncInFlight = true;
+      lastCloudSyncError = '';
+      renderCloudSyncUI();
+
+      const apiUrl = `https://api.github.com/repos/${cloudCfg.repo}/contents/${cloudCfg.path}`;
+      const headers = {
+        'Authorization': `Bearer ${cloudCfg.token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      };
+
+      try {
+        // 1. Fetch remote progress.json + sha
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cloudCfg.branch)}&_t=${Date.now()}`, {
+          method: 'GET',
+          headers,
+          cache: 'no-store',
+        });
+
+        let remoteSha = null;
+        let remoteData = null;
+
+        if (getRes.status === 200) {
+          const fileJson = await getRes.json();
+          remoteSha = fileJson.sha;
+          try {
+            remoteData = JSON.parse(base64ToUtf8(fileJson.content));
+          } catch (e) {
+            remoteData = null;
+          }
+        } else if (getRes.status === 401 || getRes.status === 403) {
+          throw new Error('密钥无效或缺少 Contents 读写权限，请重新检查 Token。');
+        } else if (getRes.status !== 404) {
+          throw new Error(`拉取云端进度失败 (HTTP ${getRes.status})`);
+        }
+
+        // 2. Bidirectional merge (union of both devices so nothing is ever lost)
+        if (remoteData) {
+          mergeImportedProgress(remoteData, true);
+          if (remoteData.currentArticleId && state.currentArticleId === 1) {
+            state.currentArticleId = remoteData.currentArticleId;
+          }
+          persist(true);
+          renderSidebar();
+          if (state.activeTab === 'article') renderArticleView();
+          if (state.activeTab === 'grammar') renderGrammarNav();
+        }
+
+        // 3. Push merged state back if local differs or remote doesn't exist yet
+        const mergedLocal = exportProgressPayload();
+        const shouldPush = options.pushIfChanged && (!remoteData || hasProgressDifference(remoteData, mergedLocal));
+        if (shouldPush) {
+          const putBody = {
+            message: `Sync study progress (${getTodayStr()})`,
+            content: utf8ToBase64(JSON.stringify(mergedLocal, null, 2)),
+            branch: cloudCfg.branch,
+          };
+          if (remoteSha) putBody.sha = remoteSha;
+
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify(putBody),
+          });
+
+          if (putRes.status === 409 && options.retryOnConflict) {
+            // Another device updated simultaneously -> re-pull, re-merge, retry once
+            cloudSyncInFlight = false;
+            return await syncWithGitHub({ pushIfChanged: true, retryOnConflict: false });
+          }
+          if (!putRes.ok) {
+            const errTxt = await putRes.text();
+            throw new Error(`写入云端失败 (HTTP ${putRes.status}): ${errTxt.slice(0, 80)}`);
+          }
+        }
+
+        const now = new Date();
+        lastCloudSyncTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        pendingCloudSync = false;
+        const statusEl = document.getElementById('cloudStatusText');
+        if (statusEl) {
+          statusEl.style.color = 'var(--green)';
+          statusEl.textContent = `✓ 云端已实时同步 (${lastCloudSyncTime})`;
+        }
+        return true;
+      } catch (err) {
+        lastCloudSyncError = err.message || '同步失败，请稍后重试';
+        return false;
+      } finally {
+        cloudSyncInFlight = false;
+        renderCloudSyncUI();
+        if (pendingCloudSync && navigator.onLine && !lastCloudSyncError) {
+          pendingCloudSync = false;
+          scheduleCloudSync();
+        }
+      }
+    }
+
+    function scheduleCloudSync() {
+      if (!cloudCfg.token) return;
+      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        cloudSyncTimer = null;
+        syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+      }, 2500);
+    }
+
+    document.getElementById('bindCloudBtn').onclick = async () => {
+      const tokenVal = (document.getElementById('ghTokenInput').value || '').trim();
+      const statusEl = document.getElementById('cloudStatusText');
+      if (!tokenVal) {
+        statusEl.style.color = 'var(--red)';
+        statusEl.textContent = '请先粘贴 GitHub Token。';
+        return;
+      }
+      cloudCfg.token = tokenVal;
+      statusEl.style.color = 'var(--text-muted)';
+      statusEl.textContent = '正在验证密钥并同步云端进度...';
+      const ok = await syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+      if (ok) {
+        saveCloudConfig();
+        document.getElementById('ghTokenInput').value = '';
+        renderProgressModal();
+      } else {
+        cloudCfg.token = '';
+        renderCloudSyncUI();
+      }
+    };
+
+    document.getElementById('syncNowBtn').onclick = async () => {
+      const statusEl = document.getElementById('cloudStatusText');
+      statusEl.style.color = 'var(--text-muted)';
+      statusEl.textContent = '正在双向同步...';
+      await syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+      renderProgressModal();
+    };
+
+    document.getElementById('unbindCloudBtn').onclick = () => {
+      cloudCfg.token = '';
+      lastCloudSyncTime = '';
+      lastCloudSyncError = '';
+      saveCloudConfig();
+      const statusEl = document.getElementById('cloudStatusText');
+      statusEl.style.color = 'var(--text-muted)';
+      statusEl.textContent = '已解除本机云端绑定（本地学习记录仍保留）。';
+      renderCloudSyncUI();
+    };
+
+    window.addEventListener('online', () => {
+      if (cloudCfg.token && pendingCloudSync) {
+        syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && cloudCfg.token) {
+        syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+      }
+    });
+
     // Init
     applyFilters(saved.currentWord);
+    updateTopProgressBtn();
+    if (cloudCfg.token) {
+      // Pull & merge latest cloud progress right on startup
+      syncWithGitHub({ pushIfChanged: true, retryOnConflict: true });
+    }
   </script>
 </body>
 </html>

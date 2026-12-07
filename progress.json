@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-07T16:48:40.224Z",
+  "exportedAt": "2026-12-07T16:48:56.700Z",
   "mastered": [
     "the"
   ],
@@ -18,7 +18,15 @@
     "in",
     "for",
     "on",
-    "that"
+    "that",
+    "by",
+    "this",
+    "with",
+    "you",
+    "it",
+    "not",
+    "or",
+    "be"
   ],
   "wrong": [
     "of",
@@ -32,5 +40,5 @@
     "2026-12-08"
   ],
   "currentArticleId": 1,
-  "currentWord": "that"
+  "currentWord": "be"
 }

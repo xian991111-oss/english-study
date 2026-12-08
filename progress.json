@@ -1,14 +1,14 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-07T16:49:12.602Z",
+  "exportedAt": "2026-12-08T01:41:59.970Z",
   "mastered": [
     "the"
   ],
   "seen": [
-    "the",
     "data",
     "state",
+    "the",
     "of",
     "search",
     "public",
@@ -33,6 +33,7 @@
   ],
   "wrong": [
     "of",
+    "the",
     "public",
     "for"
   ],
@@ -43,5 +44,5 @@
     "2026-12-08"
   ],
   "currentArticleId": 1,
-  "currentWord": "as"
+  "currentWord": "of"
 }

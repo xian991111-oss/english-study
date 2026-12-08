@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-08T01:42:37.192Z",
+  "exportedAt": "2026-12-08T13:54:36.994Z",
   "mastered": [
     "the"
   ],
@@ -31,14 +31,16 @@
     "at",
     "as",
     "your",
-    "all"
+    "all",
+    "have"
   ],
   "wrong": [
     "of",
     "the",
     "public",
     "for",
-    "your"
+    "your",
+    "all"
   ],
   "grammarDone": [],
   "articlesRead": [],
@@ -47,5 +49,5 @@
     "2026-12-08"
   ],
   "currentArticleId": 1,
-  "currentWord": "all"
+  "currentWord": "have"
 }

@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-08T13:54:36.994Z",
+  "exportedAt": "2026-12-08T13:54:43.340Z",
   "mastered": [
     "the"
   ],
@@ -40,7 +40,8 @@
     "public",
     "for",
     "your",
-    "all"
+    "all",
+    "have"
   ],
   "grammarDone": [],
   "articlesRead": [],

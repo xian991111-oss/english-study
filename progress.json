@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-12T16:15:26.930Z",
+  "exportedAt": "2026-12-12T16:15:31.168Z",
   "mastered": [
     "the"
   ],
@@ -46,7 +46,8 @@
     "your",
     "all",
     "have",
-    "time"
+    "time",
+    "up"
   ],
   "grammarDone": [],
   "articlesRead": [],

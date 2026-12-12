@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-12T16:14:51.879Z",
+  "exportedAt": "2026-12-12T16:15:26.930Z",
   "mastered": [
     "the"
   ],
@@ -33,7 +33,11 @@
     "your",
     "all",
     "have",
-    "information"
+    "information",
+    "time",
+    "they",
+    "he",
+    "up"
   ],
   "wrong": [
     "of",
@@ -41,7 +45,8 @@
     "for",
     "your",
     "all",
-    "have"
+    "have",
+    "time"
   ],
   "grammarDone": [],
   "articlesRead": [],
@@ -52,5 +57,5 @@
     "2026-12-13"
   ],
   "currentArticleId": 1,
-  "currentWord": "information"
+  "currentWord": "up"
 }

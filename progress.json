@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-12T16:14:44.666Z",
+  "exportedAt": "2026-12-12T16:14:51.879Z",
   "mastered": [
     "the"
   ],
@@ -32,7 +32,8 @@
     "as",
     "your",
     "all",
-    "have"
+    "have",
+    "information"
   ],
   "wrong": [
     "of",
@@ -51,5 +52,5 @@
     "2026-12-13"
   ],
   "currentArticleId": 1,
-  "currentWord": "as"
+  "currentWord": "information"
 }

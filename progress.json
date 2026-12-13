@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-13T12:36:39.249Z",
+  "exportedAt": "2026-12-13T12:38:18.977Z",
   "mastered": [
     "the"
   ],
@@ -40,7 +40,8 @@
     "up",
     "may",
     "what",
-    "which"
+    "which",
+    "their"
   ],
   "wrong": [
     "of",
@@ -73,6 +74,12 @@
       "next": 1797177600000,
       "updatedAt": 1797165395951,
       "initial": true
+    },
+    "their": {
+      "stage": 0,
+      "next": 1797177600000,
+      "updatedAt": 1797165495004,
+      "initial": true
     }
   },
   "studyDays": [
@@ -81,5 +88,5 @@
     "2026-12-13"
   ],
   "currentArticleId": 1,
-  "currentWord": "which"
+  "currentWord": "their"
 }

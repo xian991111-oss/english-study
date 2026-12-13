@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-13T12:33:01.143Z",
+  "exportedAt": "2026-12-13T12:33:08.146Z",
   "mastered": [
     "the"
   ],
@@ -67,5 +67,5 @@
     "2026-12-13"
   ],
   "currentArticleId": 1,
-  "currentWord": "up"
+  "currentWord": "information"
 }

@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-13T12:39:34.348Z",
+  "exportedAt": "2026-12-13T12:40:12.474Z",
   "mastered": [
     "the"
   ],
@@ -42,7 +42,8 @@
     "what",
     "which",
     "their",
-    "news"
+    "news",
+    "out"
   ],
   "wrong": [
     "of",
@@ -87,6 +88,12 @@
       "next": 1797177600000,
       "updatedAt": 1797165569967,
       "initial": true
+    },
+    "out": {
+      "stage": 0,
+      "next": 1797177600000,
+      "updatedAt": 1797165608328,
+      "initial": true
     }
   },
   "studyDays": [
@@ -95,5 +102,5 @@
     "2026-12-13"
   ],
   "currentArticleId": 1,
-  "currentWord": "news"
+  "currentWord": "out"
 }

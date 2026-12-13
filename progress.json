@@ -1,7 +1,7 @@
 {
   "app": "english-study",
   "schemaVersion": 2,
-  "exportedAt": "2026-12-13T12:34:26.843Z",
+  "exportedAt": "2026-12-13T12:36:27.338Z",
   "mastered": [
     "the"
   ],
@@ -67,5 +67,5 @@
     "2026-12-13"
   ],
   "currentArticleId": 1,
-  "currentWord": "time"
+  "currentWord": "may"
 }
